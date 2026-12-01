@@ -1,0 +1,8 @@
+{
+  "name": "gijiroku-local",
+  "version": "0.1.0",
+  "description": "Macローカル完結の議事録生成。音声/動画ファイルをwhisperX(文字起こし+話者分離)→幻覚フィルタ→話者の実名化→Ollama qwen3:8b(要約)で議事録Markdownにする。外部APIにデータを送らない。",
+  "author": { "name": "aki studio" },
+  "keywords": ["meeting", "minutes", "transcription", "whisperx", "ollama", "local", "japanese"],
+  "license": "MIT"
+}
