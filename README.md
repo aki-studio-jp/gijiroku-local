@@ -105,7 +105,7 @@ WHISPERX_MODEL=small bash $S/gijiroku.sh meeting.m4a
 2026-10-09: M4 Mac 16GB / Claude Code 2.1 / whisperX 3.8 (large-v3) / Ollama qwen3:8b。
 `claude --plugin-dir` で読み込んだ状態で「./samples/meeting_sample.m4a を議事録にして。話者は2人」と依頼し、スキルが自動発動→話者分離→実名化→要約→Markdown保存まで完走（約2分）。発言交代6回を全て正しく分離。
 
-2026-12-01: 同じ構成でスクリプト単体の通し実行を再確認（サンプル音声・話者2人・実名化まで完走）。
+2026-12-01: 公開版を取り直して同じ依頼を再確認。スキルが自動発動→話者分離→要約→Markdown保存まで完走（約2分半）。実名化は `SPEAKERS=` を付けたスクリプト単体の実行で確認。
 
 同梱の `samples/meeting_sample.m4a`（macOS の音声合成で作った2話者・68秒の架空会議）で、導入後の動作確認ができます。
 
