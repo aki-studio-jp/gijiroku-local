@@ -78,10 +78,17 @@ python3 "$HERE/json_to_transcript.py" "$JSON" > "$WORK/transcript_raw.txt"
 
 # 幻覚フィルタ: Whisperが無音/BGM区間で捏造する定型句を「句だけ」除去する。
 # 行ごと消すと同じ行に結合された実発言まで失うため、句を消した後に空になった行のみ削除。
+# 1段目（Python）: 話者の境界で2行に割れた定型句も拾う。発話をつないだ文字列で探し、当たった文字だけ削る
+# 2段目（sed）: 同じ定型句の保険。定型句を変えるときは json_to_transcript.py とそろえる
 # grep は不一致で終了コード1を返すため、pipefail 下では || true が必須（幻覚ゼロの会議で落ちる）
-HALLUCINATION_COUNT=$({ grep -oE '(ご視聴|ご清聴)ありがとうございました|チャンネル登録(と高評価)?(よろしく)?お願いします' "$WORK/transcript_raw.txt" || true; } | wc -l | tr -d ' ')
-sed -E 's/((ご視聴|ご清聴)ありがとうございました|チャンネル登録(と高評価)?(よろしく)?お願いします)[。!！]*//g' "$WORK/transcript_raw.txt" \
+python3 "$HERE/json_to_transcript.py" "$JSON" --filter-hallucinations \
+  --count-file "$WORK/hallucination_count.txt" > "$WORK/transcript_pre.txt"
+PY_COUNT=$(tr -d '[:space:]' < "$WORK/hallucination_count.txt")
+SED_COUNT=$({ grep -oE '(ご視聴|ご清聴)ありがとうございました|チャンネル登録(と高評価)?(よろしく)?お願いします' "$WORK/transcript_pre.txt" || true; } | wc -l | tr -d ' ')
+HALLUCINATION_COUNT=$((PY_COUNT + SED_COUNT))
+sed -E 's/((ご視聴|ご清聴)ありがとうございました|チャンネル登録(と高評価)?(よろしく)?お願いします)[。!！]*//g' "$WORK/transcript_pre.txt" \
   | { grep -vE '^\[[0-9:]+\] \[[^]]+\][[:space:]]*$' || true; } > "$WORK/transcript.txt"
+rm -f "$WORK/transcript_pre.txt" "$WORK/hallucination_count.txt" "$WORK/removed_hallucinations.diff"
 if [[ "$HALLUCINATION_COUNT" -gt 0 ]]; then
   diff "$WORK/transcript_raw.txt" "$WORK/transcript.txt" > "$WORK/removed_hallucinations.diff" || true
   echo "幻覚定型句を${HALLUCINATION_COUNT}箇所除去（差分: $WORK/removed_hallucinations.diff、原文: transcript_raw.txt）" >&2
