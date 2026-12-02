@@ -1,0 +1,2 @@
+# PowerShell スクリプトは BOM 付き UTF-8・CRLF のまま保つ（改行を変換しない）
+*.ps1 -text

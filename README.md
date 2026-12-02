@@ -3,6 +3,8 @@
 音声ファイルから「文字起こし → 話者分離 → 要約 → 保存」まで、
 **外部APIに一切データを送らず** Mac上だけで完結する議事録パイプライン。Claude Code のスキルとして呼び出せます。
 
+**Windows の方へ**：GPU なしの Windows ノートで動く PowerShell 版があります。[Windows 版の ZIP をダウンロード](https://github.com/aki-studio-jp/gijiroku-local/releases/download/windows-v0.1.0/gijiroku-local-windows.zip)して展開し、中の README.md から進めてください（中身は [`windows/`](windows/) フォルダと同じです）。
+
 ## 構成
 
 ```
